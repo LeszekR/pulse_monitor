@@ -4,12 +4,12 @@ import 'package:pulse_monitor/core/navigation/navigation_command.dart';
 class BleConnectionState extends Equatable {
   final bool isConnected;
   final Map<String, String> discoveredSensors;
-  final String? connectedDevice;
+  final String? connectedSensor;
   final NavigationCommand? navCommand;
 
   const BleConnectionState({
     this.isConnected = false,
-    this.connectedDevice,
+    this.connectedSensor,
     this.discoveredSensors = const {},
     this.navCommand,
   });
@@ -17,13 +17,13 @@ class BleConnectionState extends Equatable {
   BleConnectionState copyWith({
     bool? isConnected,
     Map<String, String>? discoveredSensors,
-    String? connectedDevice,
+    String? connectedSensor,
     NavigationCommand? navCommand,
   }) {
     return BleConnectionState(
       isConnected: isConnected ?? this.isConnected,
       discoveredSensors: discoveredSensors ?? this.discoveredSensors,
-      connectedDevice: connectedDevice ?? this.connectedDevice,
+      connectedSensor: connectedSensor ?? this.connectedSensor,
       navCommand: navCommand ?? this.navCommand,
     );
   }
@@ -32,7 +32,7 @@ class BleConnectionState extends Equatable {
   List<Object?> get props => [
     isConnected,
     discoveredSensors,
-    connectedDevice,
+    connectedSensor,
     navCommand,
   ];
 }

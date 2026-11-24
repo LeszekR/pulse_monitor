@@ -23,13 +23,9 @@ class LimitsNavigator extends FeatureNavigator {
         appNavigator.dialogMessage(context, navCommand.payload!);
       } else if (navCommand is NavErrorDialog) {
         appNavigator.dialogError(context, navCommand.payload!);
-      } /*else if (navCommand is NavTwoButtons) {
-        appNavigator.limits(context);
-      } else if (navCommand is NavSearchCriteria) {
-        appNavigator.searchCriteria(context);
-      } else if (navCommand is NavMovieDetails) {
-        _showMovieDetails(context, navCommand.payload!);
-      }*/
+      } else if (navCommand is NavBleConnection) {
+        appNavigator.bleConnection(context);
+      }
     }
   }
   //

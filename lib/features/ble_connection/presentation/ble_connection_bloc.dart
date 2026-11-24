@@ -46,5 +46,7 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
   _disconnectHeartRateSensor(DisconnectSensorEvent event, Emitter<BleConnectionState> emit) {}
 
-  _showLimitsView(ShowLimitsViewEvent event, Emitter<BleConnectionState> emit) {} // - nav to LimitsView
+  _showLimitsView(ShowLimitsViewEvent event, Emitter<BleConnectionState> emit) {
+    emit(state.copyWith(navCommand: NavLimits()));
+  }
 }

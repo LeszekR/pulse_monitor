@@ -43,121 +43,123 @@ class LimitsView extends StatelessWidget {
         double dotSize = _makeDotSize(state.heartRateStatus);
         double circlePadding = 90 - dotSize / 2;
 
-        return SingleChildScrollView(
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
-              child: Column(
-                children: [
-                  // TODO	add connection status indicator text + color
-                  const SizedBox(height: 40),
-                  Row(
-                    children: [
-                      Expanded(child: SizedBox()),
-                      SizedBox(
-                        width: 200,
-                        height: 27,
-                        child: InkWell(
-                          onTap: () => _checkBatteryLevel(bloc),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(color: _getBatteryColor(state.batteryLevel)),
-                            child: Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Align(
-                                alignment: AlignmentGeometry.center,
-                                child: Text(_getBatteryLevelString(state.batteryLevel)),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(child: SizedBox()),
-                      InkWell(
-                        onTap: () => _connectHeartRateSensor(bloc, 'mock id!'),
-                        child: SizedBox(
+        return Scaffold(
+          body: SingleChildScrollView(
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+                child: Column(
+                  children: [
+                    // TODO	add connection status indicator text + color
+                    const SizedBox(height: 40),
+                    Row(
+                      children: [
+                        Expanded(child: SizedBox()),
+                        SizedBox(
                           width: 200,
                           height: 27,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(color: _getSensorColor(state.connectedBleSensor)),
-                            child: Padding(
-                              padding: EdgeInsets.all(4),
-                              child: Align(
-                                alignment: AlignmentGeometry.center,
-                                child: Text(state.connectedBleSensor ?? txt.get.connect_heart_rate_monitor),
+                          child: InkWell(
+                            onTap: () => _checkBatteryLevel(bloc),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: _getBatteryColor(state.batteryLevel)),
+                              child: Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Align(
+                                  alignment: AlignmentGeometry.center,
+                                  child: Text(_getBatteryLevelString(state.batteryLevel)),
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  // ),
-                  const SizedBox(height: 20),
-                  TextFields.textField(outerLabel: txt.get.saved_limits, labelPosition: LabelPosition.top),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Buttons.rectangleButton(
-                        context: context,
-                        text: txt.get.button_save_limits,
-                        onPressed: () => _saveLimits(bloc),
-                      ),
-                    ],
-                  ),
-                  //
-                  const SizedBox(height: 30),
-                  TextFields.textField(
-                    outerLabel: txt.get.upper_limit,
-                    labelPosition: LabelPosition.top,
-                    controller: _lowerLimitController,
-                    onChanged: (String value) => _setLowerLimit(bloc, value),
-                  ),
-                  //
-                  const SizedBox(height: 10),
-                  TextFields.textField(
-                    outerLabel: txt.get.lower_limit,
-                    labelPosition: LabelPosition.top,
-                    controller: _upperLimitController,
-                    onChanged: (String value) => _setUpperLimit(bloc, value),
-                  ),
-                  //
-                  const SizedBox(height: 4),
-                  SizedBox(height: circlePadding),
-                  Container(
-                    width: dotSize,
-                    height: dotSize,
-                    decoration: BoxDecoration(
-                      color: _makeColor(state.heartRateStatus),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.black, width: 1),
+                      ],
                     ),
-                  ),
-                  SizedBox(height: circlePadding),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Buttons.rectangleButton(
-                          context: context,
-                          text: txt.get.button_start,
-                          onPressed: () => _start(bloc),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(child: SizedBox()),
+                        InkWell(
+                          onTap: () => _connectHeartRateSensor(bloc, 'mock id!'),
+                          child: SizedBox(
+                            width: 200,
+                            height: 27,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: _getSensorColor(state.connectedBleSensor)),
+                              child: Padding(
+                                padding: EdgeInsets.all(4),
+                                child: Align(
+                                  alignment: AlignmentGeometry.center,
+                                  child: Text(state.connectedBleSensor ?? txt.get.connect_heart_rate_monitor),
+                                ),
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Buttons.rectangleButton(
+                      ],
+                    ),
+                    // ),
+                    const SizedBox(height: 20),
+                    TextFields.textField(outerLabel: txt.get.saved_limits, labelPosition: LabelPosition.top),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Buttons.rectangleButton(
                           context: context,
-                          text: txt.get.button_stop,
-                          onPressed: () => _stop(bloc),
+                          text: txt.get.button_save_limits,
+                          onPressed: () => _saveLimits(bloc),
                         ),
+                      ],
+                    ),
+                    //
+                    const SizedBox(height: 30),
+                    TextFields.textField(
+                      outerLabel: txt.get.upper_limit,
+                      labelPosition: LabelPosition.top,
+                      controller: _lowerLimitController,
+                      onChanged: (String value) => _setLowerLimit(bloc, value),
+                    ),
+                    //
+                    const SizedBox(height: 10),
+                    TextFields.textField(
+                      outerLabel: txt.get.lower_limit,
+                      labelPosition: LabelPosition.top,
+                      controller: _upperLimitController,
+                      onChanged: (String value) => _setUpperLimit(bloc, value),
+                    ),
+                    //
+                    const SizedBox(height: 4),
+                    SizedBox(height: circlePadding),
+                    Container(
+                      width: dotSize,
+                      height: dotSize,
+                      decoration: BoxDecoration(
+                        color: _makeColor(state.heartRateStatus),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.black, width: 1),
                       ),
-                    ],
-                  ),
-                ],
+                    ),
+                    SizedBox(height: circlePadding),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Buttons.rectangleButton(
+                            context: context,
+                            text: txt.get.button_start,
+                            onPressed: () => _start(bloc),
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Buttons.rectangleButton(
+                            context: context,
+                            text: txt.get.button_stop,
+                            onPressed: () => _stop(bloc),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -216,7 +218,8 @@ class LimitsView extends StatelessWidget {
   }
 
   void _connectHeartRateSensor(LimitsBloc bloc, String sensorId) {
-    bloc.add(ConnectSensorEvent(sensorId));
+    bloc.add(ShowBleConnectionEvent());
+    // bloc.add(ConnectSensorEvent(sensorId));
   }
 
   Color _getSensorColor(String? sensorDeviceName) {
@@ -247,5 +250,9 @@ class LimitsView extends StatelessWidget {
 
   void _setUpperLimit(LimitsBloc bloc, String limit) {
     bloc.add(SetUpperLimitEvent(limit));
+  }
+
+  void _showBleConnection(LimitsBloc bloc) {
+    bloc.add(ShowBleConnectionEvent());
   }
 }

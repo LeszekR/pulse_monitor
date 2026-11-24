@@ -71,7 +71,7 @@ class AppNavigator {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) =>
-            BleConnectionView(txt: txt, appNavigator: this, bleConnectionNavigator: bleConnectionNavigator),
+            BleConnectionView(txt: txt, appNavigator: this, navigator: bleConnectionNavigator),
       ),
     );
   }

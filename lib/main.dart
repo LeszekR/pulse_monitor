@@ -9,11 +9,11 @@ import 'package:pulse_monitor/features/limits/presentation/limits_view.dart';
 
 void main() {
   initGetIt();
-  runApp(const MyApp());
+  runApp(const PulseMonitorApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class PulseMonitorApp extends StatelessWidget {
+  const PulseMonitorApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
         home: Builder(
           builder: (context) {
             getIt<Txt>().setLanguage(context);
-            return Scaffold(body: getIt<LimitsView>());
+            return getIt<LimitsView>();
           },
         ),
       ),

@@ -3,8 +3,8 @@ import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_serv
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service_exception.dart';
 
 class BleConnectionServiceImpl implements BleConnectionService {
-  static const platformException = 'Platform exception';
-  static const otherException = 'Other exception';
+  static const platformException = 'platform exception';
+  static const otherException = 'other exception';
   static const startScanningOk = 'Started scanning for BLE devices';
   static const startScanningFailed = 'Failed to start scanning for BLE devices';
   static const stopScanningOk = 'Stopped scanning for BLE devices';
@@ -20,7 +20,6 @@ class BleConnectionServiceImpl implements BleConnectionService {
   Future<void> startDiscoveringHeartRateSensors() async {
     try {
       await bleConnectionChannel.invokeMethod('startScan');
-
       discoveredSensors = bleScanEventChannel.receiveBroadcastStream().cast<String>();
     } on PlatformException catch (e) {
       throw BleConnectionServiceException('Start scanning $platformException: ${e.toString()}');
@@ -33,11 +32,11 @@ class BleConnectionServiceImpl implements BleConnectionService {
   Future<String> stopDiscoveringHeartRateSensors() async {
     try {
       await bleConnectionChannel.invokeMethod('stopScan');
-      return stopScanningFailed;
+      return stopScanningOk;
     } on PlatformException catch (e) {
-      return 'Stop scanning $platformException: ${e.toString()}';
+      return '$stopScanningFailed - $platformException: ${e.toString()}';
     } catch (e) {
-      return 'Stop scanning $otherException: ${e.toString()}';
+      return '$stopScanningFailed - $otherException: ${e.toString()}';
     }
   }
 
