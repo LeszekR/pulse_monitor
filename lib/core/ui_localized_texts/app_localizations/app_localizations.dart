@@ -188,11 +188,17 @@ abstract class AppLocalizations {
   /// **'Połączenie Bluetooth zostało przerwane'**
   String get ble_disconnected;
 
-  /// No description provided for @button_discover_sensors.
+  /// No description provided for @button_start_discovering_sensors.
   ///
   /// In pl, this message translates to:
   /// **'Szukaj czujników tętna'**
-  String get button_discover_sensors;
+  String get button_start_discovering_sensors;
+
+  /// No description provided for @button_stop_discovering_sensors.
+  ///
+  /// In pl, this message translates to:
+  /// **'Przerwij szukanie czujników tętna'**
+  String get button_stop_discovering_sensors;
 
   /// No description provided for @button_nav_limits.
   ///

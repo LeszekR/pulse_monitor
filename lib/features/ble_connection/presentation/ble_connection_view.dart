@@ -16,8 +16,6 @@ class BleConnectionView extends StatelessWidget {
 
   const BleConnectionView({super.key, required this.txt, required this.appNavigator, required this.navigator});
 
-  // button: toggle start discovering devices / stop discovering
-  // ListView: available devices
   // device sliver _onTap() => toggle connect / disconnect device
 
   @override
@@ -30,7 +28,7 @@ class BleConnectionView extends StatelessWidget {
       listenWhen: (previous, current) => previous.navCommand != current.navCommand,
       listener: (context, state) => navigator.go(context, state.navCommand),
 
-      builder: (BuildContext context, Object? state) {
+      builder: (BuildContext context, BleConnectionState state) {
         return Scaffold(
           body: SafeArea(
             child: Padding(
@@ -46,16 +44,18 @@ class BleConnectionView extends StatelessWidget {
                   SizedBox(height: 20),
                   Buttons.rectangleButton(
                     context: context,
-                    text: txt.get.button_discover_sensors,
-                    onPressed: () => _discoverSensors(bloc),
+                    text: state.isScanning
+                        ? txt.get.button_stop_discovering_sensors
+                        : txt.get.button_start_discovering_sensors,
+                    onPressed: () =>
+                        bloc.add(state.isScanning ? StopScanningForSensorsEvent() : StartScanningForSensorsEvent()),
                   ),
                   SizedBox(height: 40),
                   Expanded(
                     child: ListView.builder(
-                      itemCount: 3,
                       padding: EdgeInsets.all(10),
-                      itemBuilder: _deviceSliverBuilder,
-                      // TU PRZERWAŁEM - finish building the view
+                      itemCount: state.discoveredSensors.keys.length,
+                      itemBuilder: (context, index) => _sensorSliverBuilder(context, state, index),
                     ),
                   ),
                 ],
@@ -67,19 +67,18 @@ class BleConnectionView extends StatelessWidget {
     );
   }
 
-  Widget _deviceSliverBuilder(BuildContext context, int index) {
+  Widget _sensorSliverBuilder(BuildContext context, BleConnectionState state, int index) {
     return Container(
-      height: 100,
-      decoration: BoxDecoration(color: Colors.green),
+      height: 70,
+      decoration: BoxDecoration(border: BoxBorder.fromBorderSide(BorderSide(color: Colors.black))),
+      padding: EdgeInsets.all(10),
       margin: EdgeInsets.only(left: 0.0, top: 0.0, right: 0.0, bottom: 10.0),
+      child: Text(state.discoveredSensors.keys.toList()[index], style: TextStyle(fontSize: 20)),
+      // TODO onTap - connect the sensor
     );
   }
 
   void _showLimits(BleConnectionBloc bloc) {
     bloc.add(ShowLimitsViewEvent());
-  }
-
-  void _discoverSensors(BleConnectionBloc bloc) {
-    bloc.add(DiscoverSensorsEvent());
   }
 }

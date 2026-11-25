@@ -4,7 +4,9 @@ sealed class BleConnectionEvent {
 
 class ShowLimitsViewEvent extends BleConnectionEvent {}
 
-class DiscoverSensorsEvent extends BleConnectionEvent {}
+class StartScanningForSensorsEvent extends BleConnectionEvent {}
+
+class StopScanningForSensorsEvent extends BleConnectionEvent {}
 
 class ConnectSensorEvent extends BleConnectionEvent {
   final String device;

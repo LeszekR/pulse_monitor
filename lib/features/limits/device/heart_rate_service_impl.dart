@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:pulse_monitor/features/limits/domain/heart_rate_service.dart';
-import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service_exception.dart';
 
 class HeartRateServiceImpl implements HeartRateService {
   static const EventChannel bleHeartBeatChannel = EventChannel('ble_heart_beat_event_channel');

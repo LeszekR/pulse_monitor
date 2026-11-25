@@ -5,10 +5,10 @@ import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_serv
 class BleConnectionServiceImpl implements BleConnectionService {
   static const platformException = 'platform exception';
   static const otherException = 'other exception';
-  static const startScanningOk = 'Started scanning for BLE devices';
-  static const startScanningFailed = 'Failed to start scanning for BLE devices';
-  static const stopScanningOk = 'Stopped scanning for BLE devices';
-  static const stopScanningFailed = 'Failed to stop scanning for BLE devices';
+  static const startScanningOk = 'Started scanning for BLE sensors';
+  static const startScanningFailed = 'Failed to start scanning for BLE sensors';
+  static const stopScanningOk = 'Stopped scanning for BLE sensors';
+  static const stopScanningFailed = 'Failed to stop scanning for BLE sensors';
 
   static const MethodChannel bleConnectionChannel = MethodChannel('ble_connection_channel');
   static const EventChannel bleScanEventChannel = EventChannel('ble_scan_event_channel');
@@ -34,9 +34,9 @@ class BleConnectionServiceImpl implements BleConnectionService {
       await bleConnectionChannel.invokeMethod('stopScan');
       return stopScanningOk;
     } on PlatformException catch (e) {
-      return '$stopScanningFailed - $platformException: ${e.toString()}';
+      throw BleConnectionServiceException('$stopScanningFailed - $platformException: ${e.toString()}');
     } catch (e) {
-      return '$stopScanningFailed - $otherException: ${e.toString()}';
+      throw BleConnectionServiceException('$stopScanningFailed - $otherException: ${e.toString()}');
     }
   }
 

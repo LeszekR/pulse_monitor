@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pulse_monitor/core/navigation/app_nav_commands.dart';
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service.dart';
-import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service_exception.dart';
 import 'package:pulse_monitor/features/limits/domain/battery_service.dart';
 import 'package:pulse_monitor/features/limits/domain/heart_rate_service.dart';
 import 'package:pulse_monitor/features/limits/domain/limits_repository.dart';

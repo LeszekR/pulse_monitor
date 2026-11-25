@@ -16,7 +16,8 @@
   "ble_permission_missing": "Brak uprawnień do obsługi Bluetooth",
   "error_ble_connection_failed": "Połączenie Bluetooth nie udało się",
   "ble_disconnected": "Połączenie Bluetooth zostało przerwane",
-  "button_discover_sensors": "Szukaj czujników tętna",
+  "button_start_discovering_sensors": "Szukaj czujników tętna",
+  "button_stop_discovering_sensors": "Przerwij szukanie czujników tętna",
   "button_nav_limits": "Pokaż tętno",
 
   "failed_to_stop_monitoring": "Nie udało się przerwać monitorowania pulsu",
