@@ -14,13 +14,13 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
   bool _isStoppingScan = false;
 
   BleConnectionBloc(this.bleConnectionService) : super(const BleConnectionState()) {
-    on<StartScanningForSensorsEvent>(_discoverHeartRateSensors);
+    on<StartScanningForSensorsEvent>(_startDiscoverHeartRateSensors);
     on<StopScanningForSensorsEvent>(_stopDiscoveringHeartRateSensors);
     on<ConnectSensorEvent>(_connectHeartRateSensor);
     on<ShowLimitsViewEvent>(_showLimitsView);
   }
 
-  Future<void> _discoverHeartRateSensors(StartScanningForSensorsEvent event, Emitter<BleConnectionState> emit) async {
+  Future<void> _startDiscoverHeartRateSensors(StartScanningForSensorsEvent event, Emitter<BleConnectionState> emit) async {
     if (_isStartingScan || _isStoppingScan || state.isScanning) return;
 
     _isStartingScan = true;

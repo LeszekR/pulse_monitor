@@ -3,7 +3,7 @@ import 'package:pulse_monitor/features/limits/domain/battery_service.dart';
 import 'package:pulse_monitor/features/limits/presentation/limits_view.dart';
 
 class BatteryServiceImpl implements BatteryService {
-  static MethodChannel platformBattery = MethodChannel('battery_channel');
+  static MethodChannel platformBattery = MethodChannel('zarzur.pulsemonitor.battery_channel');
 
   @override
   Future<String> getBatteryLevel() async {
