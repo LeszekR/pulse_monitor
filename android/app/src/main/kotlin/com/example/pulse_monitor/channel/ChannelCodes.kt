@@ -1,4 +1,4 @@
-package com.example.pulse_monitor
+package com.example.pulse_monitor.channel
 
 object ChannelCodes {
     // For method calls (start/stop scan)
