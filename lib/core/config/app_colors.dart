@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   static Color dialogBarrier() => Color.fromRGBO(0, 0, 0, 0.0);

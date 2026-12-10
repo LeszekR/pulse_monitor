@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service.dart';
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service_exception.dart';
@@ -10,21 +12,65 @@ class BleConnectionServiceImpl implements BleConnectionService {
   static const stopScanningOk = 'Stopped scanning for BLE sensors';
   static const stopScanningFailed = 'Failed to stop scanning for BLE sensors';
 
-  static const MethodChannel bleConnectionChannel = MethodChannel('ble_connection_channel');
-  static const EventChannel bleScanEventChannel = EventChannel('ble_scan_event_channel');
+  static const MethodChannel bleConnectionChannel = MethodChannel('zarzur.pulsemonitor.ble_method_channel');
+  static const EventChannel bleScanEventChannel = EventChannel('zarzur.pulsemonitor.ble_scan_event_channel');
 
   @override
   Stream<String>? discoveredSensors;
 
+  // TU PRZERWAŁEM - build platform channels (read, implement with ai)r
+
   @override
   Future<void> startDiscoveringHeartRateSensors() async {
+    final ready = Completer<void>();
+    late final StreamSubscription<dynamic> subscription;
+
+    final results = StreamController<String>(onCancel: () => subscription.cancel());
+
+    subscription = bleScanEventChannel.receiveBroadcastStream().listen(
+      (event) {
+        if (event is Map && event['type'] == 'ready') {
+          if (!ready.isCompleted) ready.complete();
+        } else if (event is String) {
+          results.add(event);
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        if (ready.isCompleted) {
+          results.addError(error, stack);
+        } else {
+          ready.completeError(error, stack);
+        }
+      },
+      onDone: () {
+        if (!ready.isCompleted) {
+          ready.completeError(const BleConnectionServiceException('Scan event channel closed'));
+        }
+        unawaited(results.close());
+      },
+    );
+
+    bool isStarted = false;
     try {
-      await bleConnectionChannel.invokeMethod('startScan');
-      discoveredSensors = bleScanEventChannel.receiveBroadcastStream().cast<String>();
+      await ready.future.timeout(const Duration(seconds: 5));
+
+      final accepted = await bleConnectionChannel.invokeMethod<bool>('startScan');
+      if (accepted != true) {
+        throw const BleConnectionServiceException('Failed to start BLE scan');
+      }
+      discoveredSensors = results.stream;
+      isStarted = true;
     } on PlatformException catch (e) {
       throw BleConnectionServiceException('Start scanning $platformException: ${e.toString()}');
+    } on BleConnectionServiceException {
+      rethrow;
     } catch (e) {
       throw BleConnectionServiceException('Start scanning $otherException: ${e.toString()}');
+    } finally {
+      if(!isStarted) {
+        await subscription.cancel();
+        unawaited(results.close());
+      }
     }
   }
 
