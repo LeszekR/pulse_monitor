@@ -10,7 +10,7 @@ class BleConnectionServiceImpl implements BleConnectionService {
   static const stopScanningOk = 'Stopped scanning for BLE sensors';
   static const stopScanningFailed = 'Failed to stop scanning for BLE sensors';
 
-  static const MethodChannel bleConnectionChannel = MethodChannel('zarzur.pulsemonitor.ble_connection_channel');
+  static const MethodChannel bleConnectionChannel = MethodChannel('zarzur.pulsemonitor.ble_method_channel');
   static const EventChannel bleScanEventChannel = EventChannel('zarzur.pulsemonitor.ble_scan_event_channel');
 
   @override

@@ -87,6 +87,7 @@ class MainActivity : FlutterActivity() {
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
                     bleScanner.eventSink = events  // Save the "stream pipe" to send data
+                    events.success(mapOf("type" to "ready"))
                 }
 
                 override fun onCancel(arguments: Any?) {

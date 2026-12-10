@@ -66,6 +66,14 @@ class BleScanner @Inject constructor(){
         if (!mainActivity.requestPhoneState(result)) {
             return
         }
+        if (eventSink == null) {
+            result.error(
+                "NO_SCAN_LISTENER",
+                "Subscribe to scan events first",
+                null
+            )
+            return
+        }
         val isScanStarted = scanForBluetoothDevices()
         result.success(isScanStarted) // Tell Flutter "OK!"
     }

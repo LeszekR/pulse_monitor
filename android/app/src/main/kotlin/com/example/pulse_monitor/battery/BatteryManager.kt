@@ -21,6 +21,6 @@ class AppBatteryManager @Inject constructor() {
     private fun getBatteryLevel(activity: Activity): Int {
         val batteryManager = activity.getSystemService(BATTERY_SERVICE) as BatteryManager
         val batteryLevel = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        return if (batteryLevel in 1..100) batteryLevel else -1;
+        return if (batteryLevel in 0..100) batteryLevel else -1;
     }
 }
