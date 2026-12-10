@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pulse_monitor/core/navigation/app_navigator.dart';
 import 'package:pulse_monitor/core/ui_localized_texts/app_localizations/txt.dart';
