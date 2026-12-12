@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:pulse_monitor/app_config.dart';
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service.dart';
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service_exception.dart';
 
@@ -11,40 +12,58 @@ class BleConnectionServiceImpl implements BleConnectionService {
   static const startScanningFailed = 'Failed to start scanning for BLE sensors';
   static const stopScanningOk = 'Stopped scanning for BLE sensors';
   static const stopScanningFailed = 'Failed to stop scanning for BLE sensors';
+  static const scanEventChannelClosed = 'Scan event channel closed';
+  static const unknownEventType = 'Unknown BLE scan event type';
 
-  static const MethodChannel bleConnectionChannel = MethodChannel('zarzur.pulsemonitor.ble_method_channel');
-  static const EventChannel bleScanEventChannel = EventChannel('zarzur.pulsemonitor.ble_scan_event_channel');
+  static const startScanMethodName = 'startScan';
+  static const stopScanMethodName = 'stopScan';
+  static const methodChannelId = 'zarzur.pulsemonitor.ble_method_channel';
+  static const eventChannelId = 'zarzur.pulsemonitor.ble_scan_event_channel';
+
+  final MethodChannel bleMethodChannel = MethodChannel(methodChannelId);
+  final EventChannel bleScanEventChannel = EventChannel(eventChannelId);
+  Completer<void>? _abortScan;
 
   @override
   Stream<String>? discoveredSensors;
 
-  // TU PRZERWAŁEM - build platform channels (read, implement with ai)r
-
   @override
   Future<void> startDiscoveringHeartRateSensors() async {
-    final ready = Completer<void>();
-    late final StreamSubscription<dynamic> subscription;
+    if (_abortScan != null) return;
 
+    final pluginListenerAttached = Completer<void>();
+    final abortScan = Completer<void>();
+    _abortScan = abortScan;
+    late final StreamSubscription<dynamic> subscription;
     final results = StreamController<String>(onCancel: () => subscription.cancel());
 
     subscription = bleScanEventChannel.receiveBroadcastStream().listen(
-      (event) {
+          (event) {
         if (event is Map && event['type'] == 'ready') {
-          if (!ready.isCompleted) ready.complete();
+          if (!pluginListenerAttached.isCompleted) {
+            pluginListenerAttached.complete();
+          }
         } else if (event is String) {
           results.add(event);
+        } else {
+          final error = const BleConnectionServiceException(unknownEventType);
+          if (!pluginListenerAttached.isCompleted) {
+            pluginListenerAttached.completeError(error);
+          } else {
+            results.addError(error);
+          }
         }
       },
       onError: (Object error, StackTrace stack) {
-        if (ready.isCompleted) {
-          results.addError(error, stack);
+        if (!pluginListenerAttached.isCompleted) {
+          pluginListenerAttached.completeError(error, stack);
         } else {
-          ready.completeError(error, stack);
+          results.addError(error, stack);
         }
       },
       onDone: () {
-        if (!ready.isCompleted) {
-          ready.completeError(const BleConnectionServiceException('Scan event channel closed'));
+        if (!pluginListenerAttached.isCompleted) {
+          pluginListenerAttached.completeError(const BleConnectionServiceException(scanEventChannelClosed));
         }
         unawaited(results.close());
       },
@@ -52,11 +71,19 @@ class BleConnectionServiceImpl implements BleConnectionService {
 
     bool isStarted = false;
     try {
-      await ready.future.timeout(const Duration(seconds: 5));
+      await Future.any([
+        abortScan.future,
+        pluginListenerAttached.future
+      ]).timeout(AppConfig.listenerReadyTimeout);
 
-      final accepted = await bleConnectionChannel.invokeMethod<bool>('startScan');
+      // TODO add scan timeout using dotenv timeout value
+
+      if (abortScan.isCompleted) return;
+      bool? accepted = await bleMethodChannel.invokeMethod<bool>(startScanMethodName);
+
+      if (abortScan.isCompleted) return;
       if (accepted != true) {
-        throw const BleConnectionServiceException('Failed to start BLE scan');
+        throw const BleConnectionServiceException(startScanningFailed);
       }
       discoveredSensors = results.stream;
       isStarted = true;
@@ -67,7 +94,10 @@ class BleConnectionServiceImpl implements BleConnectionService {
     } catch (e) {
       throw BleConnectionServiceException('Start scanning $otherException: ${e.toString()}');
     } finally {
-      if(!isStarted) {
+      if (identical(_abortScan, abortScan)) {
+        _abortScan = null;
+      }
+      if (!isStarted) {
         await subscription.cancel();
         unawaited(results.close());
       }
@@ -77,10 +107,20 @@ class BleConnectionServiceImpl implements BleConnectionService {
   @override
   Future<String> stopDiscoveringHeartRateSensors() async {
     try {
-      await bleConnectionChannel.invokeMethod('stopScan');
+      if (_abortScan != null && !_abortScan!.isCompleted) {
+        _abortScan!.complete();
+      }
+
+      final isStopped = await bleMethodChannel.invokeMethod(stopScanMethodName);
+
+      if (isStopped != true) {
+        throw BleConnectionServiceException(stopScanningFailed);
+      }
       return stopScanningOk;
     } on PlatformException catch (e) {
       throw BleConnectionServiceException('$stopScanningFailed - $platformException: ${e.toString()}');
+    } on BleConnectionServiceException {
+      rethrow;
     } catch (e) {
       throw BleConnectionServiceException('$stopScanningFailed - $otherException: ${e.toString()}');
     }

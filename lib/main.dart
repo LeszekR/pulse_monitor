@@ -1,3 +1,4 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pulse_monitor/core/get_it/get_it.dart';
@@ -7,8 +8,9 @@ import 'package:pulse_monitor/features/ble_connection/presentation/ble_connectio
 import 'package:pulse_monitor/features/limits/presentation/limits_bloc.dart';
 import 'package:pulse_monitor/features/limits/presentation/limits_view.dart';
 
-void main() {
+void main() async {
   initGetIt();
+  await dotenv.load(fileName: 'dotenv.prod');
   runApp(const PulseMonitorApp());
 }
 

@@ -50,6 +50,7 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
         final fields = device.split('|');
         if (fields.length < 4 || fields.first != 'DEVICE_FOUND') continue;
+
         emit(state.copyWith(discoveredSensors: {...state.discoveredSensors, fields[2]: fields[3]}));
       }
     } catch (e) {

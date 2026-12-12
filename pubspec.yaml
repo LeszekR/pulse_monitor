@@ -28,6 +28,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
+  flutter_dotenv: ^6.0.2
   flutter_lints: ^6.0.0
   flutter_localizations:
     sdk: flutter
@@ -80,3 +81,7 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+  assets:
+    - dotenv.prod
+    - dotenv.test

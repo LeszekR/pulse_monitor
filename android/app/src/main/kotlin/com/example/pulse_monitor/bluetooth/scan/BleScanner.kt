@@ -14,29 +14,24 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import javax.inject.Inject
 
-class BleScanner @Inject constructor(){
+class BleScanner @Inject constructor() {
     lateinit var mainActivity: MainActivity
     var eventSink: EventChannel.EventSink? = null
     private var isScanning = false
-    private val scanHandler = Handler(Looper.getMainLooper())
+    private val scanTerminator = Handler(Looper.getMainLooper())
     private val SCAN_DURATION_MS = 10_000L
-    private val scanTimeoutTask = Runnable {
-        handleStopScan(null)
-    }
+    private val scanTimeoutTask = Runnable { handleStopScan(null) }
 
     fun onDestroy() {
         eventSink = null
         handleStopScan(null)
-        scanHandler.removeCallbacks(scanTimeoutTask)
+        scanTerminator.removeCallbacks(scanTimeoutTask)
     }
 
     private val scanCallback = object : ScanCallback() {
 
         @SuppressLint("MissingPermission")
-        override fun onScanResult(
-            callbackType: Int,
-            result: ScanResult
-        ) {
+        override fun onScanResult(callbackType: Int, result: ScanResult) {
             val device = result.device
 
             val paired = device.bondState == BluetoothDevice.BOND_BONDED
@@ -50,15 +45,13 @@ class BleScanner @Inject constructor(){
         override fun onScanFailed(errorCode: Int) {
             isScanning = false
 
-            scanHandler.removeCallbacks(scanTimeoutTask)
+            scanTerminator.removeCallbacks(scanTimeoutTask)
 
-            mainActivity.runOnUiThread {
-                eventSink?.error(
-                    "SCAN_FAILED",
-                    "BLE scan failed",
-                    errorCode
-                )
-            }
+            eventSink?.error(
+                "SCAN_FAILED",
+                "BLE scan failed",
+                errorCode
+            )
         }
     }
 
@@ -105,7 +98,7 @@ class BleScanner @Inject constructor(){
 
         isScanning = true
 
-        scanHandler.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
+        scanTerminator.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
 
         return true
     }
@@ -121,7 +114,7 @@ class BleScanner @Inject constructor(){
 
     @SuppressLint("MissingPermission")
     private fun stopBluetoothScan() {
-        scanHandler.removeCallbacks(scanTimeoutTask)
+        scanTerminator.removeCallbacks(scanTimeoutTask)
 
         if (!isScanning) return
 
