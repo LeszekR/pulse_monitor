@@ -67,13 +67,18 @@ class BleScanner @Inject constructor() {
             )
             return
         }
-        val isScanStarted = scanForBluetoothDevices(result)
+        val isScanStarted = try {
+            scanForBluetoothDevices()
+        } catch (e: Exception){
+            result.error("START_BLE_SCAN_FAILED", e.message, null)
+            return
+        }
         result.success(isScanStarted) // Tell Flutter "OK!"
     }
 
 
     @SuppressLint("MissingPermission")
-    private fun scanForBluetoothDevices(result: MethodChannel.Result?): Boolean {
+    private fun scanForBluetoothDevices(): Boolean {
         if (isScanning) return true
 
         try {
@@ -100,10 +105,9 @@ class BleScanner @Inject constructor() {
                 scanCallback
             )
         } catch (e: Exception) {
-            result?.error("START_BLE_SCAN_FAILED", e.message, null)
-        } finally {
             isScanning = false
             scanTerminator.removeCallbacks(scanTimeoutTask);
+            throw e;
         }
 
         return true
