@@ -52,20 +52,20 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
     try {
       while (await results.moveNext()) {
         final result = results.current;
-        if (result == 'SCAN_STOPPED' || result == 'SCAN_FINISHED') {
-          emit(state.copyWith(isScanning: false));
-          break;
-        }
+
+        if (result == 'SCAN_STOPPED' || result == 'SCAN_FINISHED') break;
 
         final fields = result.split('|');
         if (fields.length < 4 || fields.first != 'DEVICE_FOUND') continue;
 
         emit(state.copyWith(discoveredSensors: {...state.discoveredSensors, fields[2]: fields[3]}));
       }
+      //
     } catch (e) {
       if (!emit.isDone) {
         emit(state.copyWith(navCommand: NavErrorDialog(BleConnectionServiceException(e.toString()))));
       }
+      //
     } finally {
       await results.cancel();
       if (identical(_scanResults, results)) {
