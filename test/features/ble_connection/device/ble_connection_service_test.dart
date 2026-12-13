@@ -123,7 +123,6 @@ void main() {
 
   test('rejected scan startup clears the scanning state', () async {
     // with
-    BleConnectionBloc bloc = BleConnectionBloc(service);
     Completer<void> callMethod = Completer();
 
     messenger.setMockStreamHandler(
@@ -143,6 +142,7 @@ void main() {
       throw MissingPluginException();
     });
 
+    var bloc = BleConnectionBloc(service);
     addTearDown(bloc.close);
 
     // then
@@ -202,8 +202,6 @@ void main() {
 
   test('device events reach the UI during an active scan', () async {
     // with
-    BleConnectionBloc bloc = BleConnectionBloc(service);
-    addTearDown(bloc.close);
     late MockStreamHandlerEventSink eventSink;
 
     final deviceName1 = 'device_1';
@@ -228,6 +226,8 @@ void main() {
       throw MissingPluginException();
     });
 
+    var bloc = BleConnectionBloc(service);
+    addTearDown(bloc.close);
     final scanningStarted = bloc.stream.firstWhere((state) => state.isScanning);
     bloc.add(StartScanningForSensorsEvent());
     await scanningStarted;
@@ -323,14 +323,26 @@ void main() {
     });
 
     var bloc = BleConnectionBloc(service);
+    addTearDown(bloc.close);
 
     // when
+    final states = expectLater(
+        bloc.stream,
+        emitsInOrder([
+          isA<BleConnectionState>()
+              .having((state) => state.isScanning, 'isScanning', true),
+          isA<BleConnectionState>()
+              .having((state) => state.isScanning, 'isScanning', false)
+              .having((state) => state.navCommand, 'navCommand', isNotNull)
+        ])
+    );
+
     bloc.add(StartScanningForSensorsEvent());
 
     // then
-    expect(bloc.state.isScanning, false);
+    await listenerAttached.future;
+    await states;
     expect(isScanStarted, false);
-
   });
 
   test('android scan timeout clears the scanning state', () async {
@@ -359,6 +371,7 @@ void main() {
     });
 
     var bloc = BleConnectionBloc(service);
+    addTearDown(bloc.close);
 
     // when
     bloc.add(StartScanningForSensorsEvent());
@@ -386,18 +399,19 @@ void main() {
 
     messenger.setMockMethodCallHandler(
         methodChannel, (call) async {
-          if (call.method == startScanMethodName) {
-            isScanStarted.complete();
-            return true;
-          }
-          if (call.method == stopScanMethodName) {
-            isScanStopped.complete();
-            return true;
-          }
-          throw MissingPluginException();
+      if (call.method == startScanMethodName) {
+        isScanStarted.complete();
+        return true;
+      }
+      if (call.method == stopScanMethodName) {
+        isScanStopped.complete();
+        return true;
+      }
+      throw MissingPluginException();
     });
 
     var bloc = BleConnectionBloc(service);
+    addTearDown(bloc.close);
 
     // when
     bloc.add(StartScanningForSensorsEvent());

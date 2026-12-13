@@ -28,6 +28,8 @@ class BleScanner @Inject constructor() {
         scanTerminator.removeCallbacks(scanTimeoutTask)
     }
 
+    // TODO tu przerwałem - write tests for the android part
+
     private val scanCallback = object : ScanCallback() {
 
         @SuppressLint("MissingPermission")
