@@ -1,7 +1,7 @@
 abstract interface class BleConnectionService {
   Stream<String>? discoveredSensors;
 
-  Future<void> startDiscoveringHeartRateSensors();
+  Future<bool> startDiscoveringHeartRateSensors();
 
   Future<String> stopDiscoveringHeartRateSensors();
 

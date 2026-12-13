@@ -19,7 +19,7 @@ class BleScanner @Inject constructor() {
     var eventSink: EventChannel.EventSink? = null
     private var isScanning = false
     private val scanTerminator = Handler(Looper.getMainLooper())
-    private val SCAN_DURATION_MS = 10_000L
+    private val SCAN_DURATION_MS = 180_000L
     private val scanTimeoutTask = Runnable { handleStopScan(null) }
 
     fun onDestroy() {
@@ -67,38 +67,44 @@ class BleScanner @Inject constructor() {
             )
             return
         }
-        val isScanStarted = scanForBluetoothDevices()
+        val isScanStarted = scanForBluetoothDevices(result)
         result.success(isScanStarted) // Tell Flutter "OK!"
     }
 
 
     @SuppressLint("MissingPermission")
-    private fun scanForBluetoothDevices(): Boolean {
+    private fun scanForBluetoothDevices(result: MethodChannel.Result?): Boolean {
         if (isScanning) return true
 
-        val scanner = mainActivity.getBluetoothAdapter()?.bluetoothLeScanner ?: return false
+        try {
+            val scanner = mainActivity.getBluetoothAdapter()?.bluetoothLeScanner ?: return false
 
-        val heartRateUuid = ParcelUuid.fromString(
-            "0000180d-0000-1000-8000-00805f9b34fb"
-        )
+            val heartRateUuid = ParcelUuid.fromString(
+                "0000180d-0000-1000-8000-00805f9b34fb"
+            )
 
-        val filter = ScanFilter.Builder()
-            .setServiceUuid(heartRateUuid)
-            .build()
+            val filter = ScanFilter.Builder()
+                .setServiceUuid(heartRateUuid)
+                .build()
 
-        val settings = ScanSettings.Builder()
-            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-            .build()
+            val settings = ScanSettings.Builder()
+                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                .build()
 
-        scanner.startScan(
-            listOf(filter),
-            settings,
-            scanCallback
-        )
+            isScanning = true
+            scanTerminator.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
 
-        isScanning = true
-
-        scanTerminator.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
+            scanner.startScan(
+                listOf(filter),
+                settings,
+                scanCallback
+            )
+        } catch (e: Exception) {
+            result?.error("START_BLE_SCAN_FAILED", e.message, null)
+        } finally {
+            isScanning = false
+            scanTerminator.removeCallbacks(scanTimeoutTask);
+        }
 
         return true
     }

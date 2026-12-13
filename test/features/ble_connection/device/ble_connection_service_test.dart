@@ -11,6 +11,7 @@ import 'package:pulse_monitor/features/ble_connection/presentation/ble_connectio
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
   var deviceString = 'DEVICE_FOUND|NOT_PAIRED|Polar H10|AA:BB:CC:DD:EE:FF';
   final startScanMethodName = BleConnectionServiceImpl.startScanMethodName;
   final stopScanMethodName = BleConnectionServiceImpl.stopScanMethodName;
@@ -298,7 +299,7 @@ void main() {
     expect(isScanStarted, false);
   });
 
-  test('scan timeout clears the scanning state', () async {
+  test('flutter scan timeout clears the scanning state', () async {
     // with
     final listenerAttached = Completer<void>();
     bool isScanStarted = false;
@@ -332,6 +333,46 @@ void main() {
 
   });
 
+  test('android scan timeout clears the scanning state', () async {
+    // with
+    late MockStreamHandlerEventSink eventSink;
+    final listenerAttached = Completer<void>();
+    final scanStarted = Completer<void>();
+
+    messenger.setMockStreamHandler(
+      eventChannel,
+      MockStreamHandler.inline(
+        onListen: (arguments, events) {
+          eventSink = events;
+          eventSink.success({'type': 'ready'});
+          listenerAttached.complete();
+        },
+      ),
+    );
+
+    messenger.setMockMethodCallHandler(methodChannel, (call) async {
+      if (call.method == startScanMethodName) {
+        scanStarted.complete();
+        return true;
+      }
+      throw MissingPluginException();
+    });
+
+    var bloc = BleConnectionBloc(service);
+
+    // when
+    bloc.add(StartScanningForSensorsEvent());
+    await scanStarted.future;
+    // then
+    expect(bloc.state.isScanning, true);
+
+    // when
+    eventSink.success("SCAN_STOPPED");
+    await Future.delayed(Duration(seconds: 0));
+    // then
+    expect(bloc.state.isScanning, false);
+  });
+
   test('manual stop clears the scanning state', () async {
     // with
     final isScanStarted = Completer<void>();
@@ -362,6 +403,7 @@ void main() {
     bloc.add(StartScanningForSensorsEvent());
     await isScanStarted.future;
     // then
+    await Future.delayed(Duration(seconds: 0));
     expect(bloc.state.isScanning, true);
 
     // when

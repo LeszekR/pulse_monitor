@@ -20,20 +20,26 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
     on<ShowLimitsViewEvent>(_showLimitsView);
   }
 
-  Future<void> _startDiscoverHeartRateSensors(StartScanningForSensorsEvent event, Emitter<BleConnectionState> emit) async {
+  Future<void> _startDiscoverHeartRateSensors(
+    StartScanningForSensorsEvent event,
+    Emitter<BleConnectionState> emit,
+  ) async {
     if (_isStartingScan || _isStoppingScan || state.isScanning) return;
     _isStartingScan = true;
 
     emit(state.copyWith(isScanning: true));
 
     try {
-      await bleConnectionService.startDiscoveringHeartRateSensors();
+      bool isScanStarted = await bleConnectionService.startDiscoveringHeartRateSensors();
+      if (!isScanStarted) return;
+      //
     } on BleConnectionServiceException catch (e) {
       emit(state.copyWith(isScanning: false, navCommand: NavErrorDialog(e)));
       return;
     } on Exception catch (e) {
       emit(state.copyWith(isScanning: false, navCommand: NavErrorDialog(e)));
       return;
+      //
     } finally {
       _isStartingScan = false;
     }
@@ -45,10 +51,13 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
     try {
       while (await results.moveNext()) {
-        final device = results.current;
-        if (device == 'SCAN_STOPPED' || device == 'SCAN_FINISHED') break;
+        final result = results.current;
+        if (result == 'SCAN_STOPPED' || result == 'SCAN_FINISHED') {
+          emit(state.copyWith(isScanning: false));
+          break;
+        }
 
-        final fields = device.split('|');
+        final fields = result.split('|');
         if (fields.length < 4 || fields.first != 'DEVICE_FOUND') continue;
 
         emit(state.copyWith(discoveredSensors: {...state.discoveredSensors, fields[2]: fields[3]}));
@@ -66,7 +75,10 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
     }
   }
 
-  Future<void> _stopDiscoveringHeartRateSensors(StopScanningForSensorsEvent event, Emitter<BleConnectionState> emit,) async {
+  Future<void> _stopDiscoveringHeartRateSensors(
+    StopScanningForSensorsEvent event,
+    Emitter<BleConnectionState> emit,
+  ) async {
     if (!state.isScanning || _isStoppingScan) return;
     _isStoppingScan = true;
 

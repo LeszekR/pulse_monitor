@@ -9,8 +9,9 @@ import 'package:pulse_monitor/features/limits/presentation/limits_bloc.dart';
 import 'package:pulse_monitor/features/limits/presentation/limits_view.dart';
 
 void main() async {
-  initGetIt();
+  WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: 'dotenv.prod');
+  initGetIt();
   runApp(const PulseMonitorApp());
 }
 

@@ -29,8 +29,8 @@ class BleConnectionServiceImpl implements BleConnectionService {
   Stream<String>? discoveredSensors;
 
   @override
-  Future<void> startDiscoveringHeartRateSensors() async {
-    if (_abortScan != null) return;
+  Future<bool> startDiscoveringHeartRateSensors() async {
+    if (_abortScan != null) return false;
     _abortScan = Completer<void>();
 
     final pluginListenerAttached = Completer<void>();
@@ -39,13 +39,18 @@ class BleConnectionServiceImpl implements BleConnectionService {
 
     subscription = bleScanEventChannel.receiveBroadcastStream().listen(
       (event) {
+        //
         if (event is Map && event['type'] == 'ready') {
           if (!pluginListenerAttached.isCompleted) {
             pluginListenerAttached.complete();
           }
-        } else if (event is String) {
+        }
+        //
+        else if (event is String) {
           results.add(event);
-        } else {
+        }
+        //
+        else {
           final error = const BleConnectionServiceException(unknownEventType);
           if (!pluginListenerAttached.isCompleted) {
             pluginListenerAttached.completeError(error);
@@ -76,11 +81,11 @@ class BleConnectionServiceImpl implements BleConnectionService {
         pluginListenerAttached.future
       ]).timeout(AppConfig.listenerReadyTimeout);
 
-      if (_abortScan!.isCompleted) return;
+      if (_abortScan!.isCompleted) return false;
 
       bool? accepted = await bleMethodChannel.invokeMethod<bool>(startScanMethodName);
 
-      if (_abortScan!.isCompleted) return;
+      if (_abortScan!.isCompleted) return false;
       if (accepted != true) {
         throw const BleConnectionServiceException(startScanningFailed);
       }
@@ -102,6 +107,7 @@ class BleConnectionServiceImpl implements BleConnectionService {
         unawaited(results.close());
       }
     }
+    return true;
   }
 
   @override
