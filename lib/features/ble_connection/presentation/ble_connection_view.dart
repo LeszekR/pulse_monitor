@@ -22,6 +22,7 @@ class BleConnectionView extends StatelessWidget {
   Widget build(BuildContext context) {
     final BleConnectionBloc bloc = context.read<BleConnectionBloc>();
 
+    // TODO start scanning for ble devices on opening this screen - is there some lifecycle hook for this?
     // TODO add scroll controller and save the offset in state
 
     return BlocConsumer<BleConnectionBloc, BleConnectionState>(

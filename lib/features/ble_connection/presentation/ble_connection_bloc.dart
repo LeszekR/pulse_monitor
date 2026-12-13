@@ -22,8 +22,8 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
   Future<void> _startDiscoverHeartRateSensors(StartScanningForSensorsEvent event, Emitter<BleConnectionState> emit) async {
     if (_isStartingScan || _isStoppingScan || state.isScanning) return;
-
     _isStartingScan = true;
+
     emit(state.copyWith(isScanning: true));
 
     try {
@@ -68,8 +68,8 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
   Future<void> _stopDiscoveringHeartRateSensors(StopScanningForSensorsEvent event, Emitter<BleConnectionState> emit,) async {
     if (!state.isScanning || _isStoppingScan) return;
-
     _isStoppingScan = true;
+
     try {
       await bleConnectionService.stopDiscoveringHeartRateSensors();
       final results = _scanResults;
@@ -103,6 +103,7 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
   void _disconnectHeartRateSensor(DisconnectSensorEvent event, Emitter<BleConnectionState> emit) {}
 
   void _showLimitsView(ShowLimitsViewEvent event, Emitter<BleConnectionState> emit) {
+    // TODO stop scanning for ble devices here
     emit(state.copyWith(navCommand: NavLimits()));
   }
 }

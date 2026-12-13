@@ -13,6 +13,7 @@ class BleConnectionServiceImpl implements BleConnectionService {
   static const stopScanningOk = 'Stopped scanning for BLE sensors';
   static const stopScanningFailed = 'Failed to stop scanning for BLE sensors';
   static const scanEventChannelClosed = 'Scan event channel closed';
+  static const startScanningTimedOut = 'Start scanning timed out';
   static const unknownEventType = 'Unknown BLE scan event type';
 
   static const startScanMethodName = 'startScan';
@@ -30,15 +31,14 @@ class BleConnectionServiceImpl implements BleConnectionService {
   @override
   Future<void> startDiscoveringHeartRateSensors() async {
     if (_abortScan != null) return;
+    _abortScan = Completer<void>();
 
     final pluginListenerAttached = Completer<void>();
-    final abortScan = Completer<void>();
-    _abortScan = abortScan;
     late final StreamSubscription<dynamic> subscription;
     final results = StreamController<String>(onCancel: () => subscription.cancel());
 
     subscription = bleScanEventChannel.receiveBroadcastStream().listen(
-          (event) {
+      (event) {
         if (event is Map && event['type'] == 'ready') {
           if (!pluginListenerAttached.isCompleted) {
             pluginListenerAttached.complete();
@@ -72,31 +72,31 @@ class BleConnectionServiceImpl implements BleConnectionService {
     bool isStarted = false;
     try {
       await Future.any([
-        abortScan.future,
+        _abortScan!.future,
         pluginListenerAttached.future
       ]).timeout(AppConfig.listenerReadyTimeout);
 
-      // TODO add scan timeout using dotenv timeout value
+      if (_abortScan!.isCompleted) return;
 
-      if (abortScan.isCompleted) return;
       bool? accepted = await bleMethodChannel.invokeMethod<bool>(startScanMethodName);
 
-      if (abortScan.isCompleted) return;
+      if (_abortScan!.isCompleted) return;
       if (accepted != true) {
         throw const BleConnectionServiceException(startScanningFailed);
       }
       discoveredSensors = results.stream;
       isStarted = true;
+
     } on PlatformException catch (e) {
       throw BleConnectionServiceException('Start scanning $platformException: ${e.toString()}');
     } on BleConnectionServiceException {
       rethrow;
+    } on TimeoutException {
+      throw BleConnectionServiceException(startScanningTimedOut);
     } catch (e) {
       throw BleConnectionServiceException('Start scanning $otherException: ${e.toString()}');
     } finally {
-      if (identical(_abortScan, abortScan)) {
-        _abortScan = null;
-      }
+      _abortScan = null;
       if (!isStarted) {
         await subscription.cancel();
         unawaited(results.close());
