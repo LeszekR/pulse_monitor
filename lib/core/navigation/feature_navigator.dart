@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:pulse_monitor/core/navigation/app_navigator.dart';
 
 import 'navigation_command.dart';
