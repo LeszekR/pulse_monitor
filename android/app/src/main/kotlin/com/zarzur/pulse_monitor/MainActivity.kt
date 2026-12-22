@@ -1,4 +1,4 @@
-package com.example.pulse_monitor
+package com.zarzur.pulse_monitor
 
 import DialogCodes.ERROR_BLE_SCANNER_UNAVAILABLE
 import DialogCodes.REQUEST_BLUETOOTH_PERMISSIONS
@@ -6,15 +6,15 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.os.Bundle
-import com.example.pulse_monitor.battery.AppBatteryManager
-import com.example.pulse_monitor.bluetooth.BluetoothPermissionManager
-import com.example.pulse_monitor.bluetooth.BluetoothStateManager
-import com.example.pulse_monitor.bluetooth.scan.BleScanner
-import com.example.pulse_monitor.channel.ChannelCodes.BATTERY_METHOD_CHANNEL
-import com.example.pulse_monitor.channel.ChannelCodes.BLE_EVENT_CHANNEL
-import com.example.pulse_monitor.channel.ChannelCodes.BLE_METHOD_CHANNEL
-import com.example.pulse_monitor.dagger.AppComponent
-import com.example.pulse_monitor.dagger.DaggerAppComponent
+import com.zarzur.pulse_monitor.battery.AppBatteryManager
+import com.zarzur.pulse_monitor.bluetooth.BluetoothPermissionManager
+import com.zarzur.pulse_monitor.bluetooth.BluetoothStateManager
+import com.zarzur.pulse_monitor.bluetooth.scan.BleScanner
+import com.zarzur.pulse_monitor.channel.ChannelCodes.BATTERY_METHOD_CHANNEL
+import com.zarzur.pulse_monitor.channel.ChannelCodes.BLE_EVENT_CHANNEL
+import com.zarzur.pulse_monitor.channel.ChannelCodes.BLE_METHOD_CHANNEL
+import com.zarzur.pulse_monitor.dagger.AppComponent
+import com.zarzur.pulse_monitor.dagger.DaggerAppComponent
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel

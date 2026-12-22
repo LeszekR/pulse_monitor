@@ -1,4 +1,4 @@
-package com.example.pulse_monitor.battery
+package com.zarzur.pulse_monitor.battery
 
 import android.app.Activity
 import android.content.Context.BATTERY_SERVICE

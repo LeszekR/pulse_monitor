@@ -1,4 +1,4 @@
-package com.example.pulse_monitor.bluetooth.connection
+package com.zarzur.pulse_monitor.bluetooth.connection
 
 import javax.inject.Inject
 

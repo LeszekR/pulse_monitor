@@ -1,4 +1,4 @@
-package com.example.pulse_monitor.bluetooth.scan
+package com.zarzur.pulse_monitor.bluetooth.scan
 
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
@@ -9,7 +9,7 @@ import android.bluetooth.le.ScanSettings
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
-import com.example.pulse_monitor.MainActivity
+import com.zarzur.pulse_monitor.MainActivity
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import javax.inject.Inject
@@ -32,8 +32,6 @@ class BleScanner internal constructor(
         handleStopScan(null)
         scanTerminator.removeCallbacks(scanTimeoutTask)
     }
-
-    // TODO tu przerwałem - write tests for the android part
 
     private val scanCallback = object : ScanCallback() {
 

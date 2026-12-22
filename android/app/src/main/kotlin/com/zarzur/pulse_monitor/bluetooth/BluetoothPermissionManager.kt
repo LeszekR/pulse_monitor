@@ -1,4 +1,4 @@
-package com.example.pulse_monitor.bluetooth
+package com.zarzur.pulse_monitor.bluetooth
 
 import DialogCodes
 import android.Manifest

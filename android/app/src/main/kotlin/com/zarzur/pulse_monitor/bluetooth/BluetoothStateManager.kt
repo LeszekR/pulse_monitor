@@ -1,10 +1,10 @@
-package com.example.pulse_monitor.bluetooth
+package com.zarzur.pulse_monitor.bluetooth
 
 import DialogCodes.REQUEST_ENABLE_BLUETOOTH
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
-import com.example.pulse_monitor.MainActivity
+import com.zarzur.pulse_monitor.MainActivity
 import javax.inject.Inject
 
 class BluetoothStateManager @Inject constructor() {

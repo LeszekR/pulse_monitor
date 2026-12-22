@@ -1,4 +1,4 @@
-package com.example.pulse_monitor.bluetooth.scan
+package com.zarzur.pulse_monitor.bluetooth.scan
 
 import android.bluetooth.le.ScanCallback
 import android.os.Handler

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:pulse_monitor/core/navigation/app_navigator.dart';
 
 import 'navigation_command.dart';
