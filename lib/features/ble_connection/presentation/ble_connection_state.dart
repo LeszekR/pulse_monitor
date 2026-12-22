@@ -11,17 +11,7 @@ class BleConnectionState extends Equatable {
   const BleConnectionState({
     this.isConnected = false,
     this.connectedSensor,
-    this.discoveredSensors = const {
-      'sensor 1': 's1',
-      'Polar': 'polar',
-      'Runner clock': 'runnerClock',
-      'sensor 2': 's1',
-      'Polar 2': 'polar',
-      'Runner clock 2': 'runnerClock',
-      'sensor 3': 's1',
-      'Polar 3': 'polar',
-      'Runner clock 3': 'runnerClock',
-    },
+    this.discoveredSensors = const {},
     this.navCommand,
     this.isScanning = false,
   });

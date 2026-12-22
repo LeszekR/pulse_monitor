@@ -14,26 +14,32 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
   bool _isStoppingScan = false;
 
   BleConnectionBloc(this.bleConnectionService) : super(const BleConnectionState()) {
-    on<StartScanningForSensorsEvent>(_discoverHeartRateSensors);
+    on<StartScanningForSensorsEvent>(_startDiscoverHeartRateSensors);
     on<StopScanningForSensorsEvent>(_stopDiscoveringHeartRateSensors);
     on<ConnectSensorEvent>(_connectHeartRateSensor);
     on<ShowLimitsViewEvent>(_showLimitsView);
   }
 
-  Future<void> _discoverHeartRateSensors(StartScanningForSensorsEvent event, Emitter<BleConnectionState> emit) async {
+  Future<void> _startDiscoverHeartRateSensors(
+    StartScanningForSensorsEvent event,
+    Emitter<BleConnectionState> emit,
+  ) async {
     if (_isStartingScan || _isStoppingScan || state.isScanning) return;
-
     _isStartingScan = true;
+
     emit(state.copyWith(isScanning: true));
 
     try {
-      await bleConnectionService.startDiscoveringHeartRateSensors();
+      bool isScanStarted = await bleConnectionService.startDiscoveringHeartRateSensors();
+      if (!isScanStarted) return;
+      //
     } on BleConnectionServiceException catch (e) {
       emit(state.copyWith(isScanning: false, navCommand: NavErrorDialog(e)));
       return;
     } on Exception catch (e) {
       emit(state.copyWith(isScanning: false, navCommand: NavErrorDialog(e)));
       return;
+      //
     } finally {
       _isStartingScan = false;
     }
@@ -45,17 +51,21 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
 
     try {
       while (await results.moveNext()) {
-        final device = results.current;
-        if (device == 'SCAN_STOPPED' || device == 'SCAN_FINISHED') break;
+        final result = results.current;
 
-        final fields = device.split('|');
+        if (result == 'SCAN_STOPPED' || result == 'SCAN_FINISHED') break;
+
+        final fields = result.split('|');
         if (fields.length < 4 || fields.first != 'DEVICE_FOUND') continue;
+
         emit(state.copyWith(discoveredSensors: {...state.discoveredSensors, fields[2]: fields[3]}));
       }
+      //
     } catch (e) {
       if (!emit.isDone) {
         emit(state.copyWith(navCommand: NavErrorDialog(BleConnectionServiceException(e.toString()))));
       }
+      //
     } finally {
       await results.cancel();
       if (identical(_scanResults, results)) {
@@ -65,10 +75,13 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
     }
   }
 
-  Future<void> _stopDiscoveringHeartRateSensors(StopScanningForSensorsEvent event, Emitter<BleConnectionState> emit,) async {
+  Future<void> _stopDiscoveringHeartRateSensors(
+    StopScanningForSensorsEvent event,
+    Emitter<BleConnectionState> emit,
+  ) async {
     if (!state.isScanning || _isStoppingScan) return;
-
     _isStoppingScan = true;
+
     try {
       await bleConnectionService.stopDiscoveringHeartRateSensors();
       final results = _scanResults;
@@ -102,6 +115,7 @@ class BleConnectionBloc extends Bloc<BleConnectionEvent, BleConnectionState> {
   void _disconnectHeartRateSensor(DisconnectSensorEvent event, Emitter<BleConnectionState> emit) {}
 
   void _showLimitsView(ShowLimitsViewEvent event, Emitter<BleConnectionState> emit) {
+    // TODO stop scanning for ble devices here
     emit(state.copyWith(navCommand: NavLimits()));
   }
 }

@@ -5,7 +5,7 @@ import 'package:pulse_monitor/features/ble_connection/device/ble_connection_serv
 import 'package:pulse_monitor/features/ble_connection/domain/ble_connection_service.dart';
 import 'package:pulse_monitor/features/ble_connection/navigation/ble_connection_navigator.dart';
 import 'package:pulse_monitor/features/ble_connection/presentation/ble_connection_bloc.dart';
-import 'package:pulse_monitor/features/limits/device/battery_service_impl.dart';
+import 'package:pulse_monitor/features/battery/device/battery_service_impl.dart';
 import 'package:pulse_monitor/features/limits/device/heart_rate_service_impl.dart';
 import 'package:pulse_monitor/features/limits/device/limits_repository_impl.dart';
 import 'package:pulse_monitor/features/limits/domain/battery_service.dart';
