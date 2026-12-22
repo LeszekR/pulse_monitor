@@ -14,13 +14,18 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import javax.inject.Inject
 
-class BleScanner @Inject constructor() {
+class BleScanner internal constructor(
+    private val scanTerminator: Handler,
+) {
     lateinit var mainActivity: MainActivity
     var eventSink: EventChannel.EventSink? = null
-    private var isScanning = false
-    private val scanTerminator = Handler(Looper.getMainLooper())
+    public var isScanning = false
+        private set
     private val SCAN_DURATION_MS = 180_000L
-    private val scanTimeoutTask = Runnable { handleStopScan(null) }
+    val scanTimeoutTask = Runnable { handleStopScan(null) }
+
+    @Inject
+    constructor() : this(Handler(Looper.getMainLooper()))
 
     fun onDestroy() {
         eventSink = null
@@ -71,7 +76,7 @@ class BleScanner @Inject constructor() {
         }
         val isScanStarted = try {
             scanForBluetoothDevices()
-        } catch (e: Exception){
+        } catch (e: Exception) {
             result.error("START_BLE_SCAN_FAILED", e.message, null)
             return
         }
@@ -83,36 +88,40 @@ class BleScanner @Inject constructor() {
     private fun scanForBluetoothDevices(): Boolean {
         if (isScanning) return true
 
-        try {
-            val scanner = mainActivity.getBluetoothAdapter()?.bluetoothLeScanner ?: return false
+        val scanner = mainActivity.getBluetoothAdapter()?.bluetoothLeScanner ?: return false
 
-            val heartRateUuid = ParcelUuid.fromString(
-                "0000180d-0000-1000-8000-00805f9b34fb"
-            )
+        val heartRateUuid = ParcelUuid.fromString(
+            "0000180d-0000-1000-8000-00805f9b34fb"
+        )
 
-            val filter = ScanFilter.Builder()
-                .setServiceUuid(heartRateUuid)
-                .build()
+        val filter = ScanFilter.Builder()
+            .setServiceUuid(heartRateUuid)
+            .build()
 
-            val settings = ScanSettings.Builder()
-                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
-                .build()
+        val settings = ScanSettings.Builder()
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            .build()
 
-            isScanning = true
-            scanTerminator.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
-
+        startWith { callback ->
             scanner.startScan(
                 listOf(filter),
                 settings,
-                scanCallback
+                callback
             )
-        } catch (e: Exception) {
-            isScanning = false
-            scanTerminator.removeCallbacks(scanTimeoutTask);
-            throw e;
         }
-
         return true
+    }
+
+    fun startWith(startNativeScan: (ScanCallback) -> Unit) {
+        isScanning = true
+        scanTerminator.postDelayed(scanTimeoutTask, SCAN_DURATION_MS)
+        try {
+            startNativeScan(scanCallback)
+        } catch (e: Exception) {
+            isScanning = false;
+            scanTerminator.removeCallbacks(scanTimeoutTask)
+            throw e
+        }
     }
 
     fun handleStopScan(result: MethodChannel.Result?) {

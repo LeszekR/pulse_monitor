@@ -49,4 +49,6 @@ flutter {
 dependencies {
     implementation("com.google.dagger:dagger:2.61")
     ksp("com.google.dagger:dagger-compiler:2.61")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.16")
 }
